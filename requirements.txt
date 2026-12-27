@@ -1,0 +1,5 @@
+ccxt
+matplotlib
+pandas
+pyupbit
+yfinance

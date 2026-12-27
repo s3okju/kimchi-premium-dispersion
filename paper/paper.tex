@@ -1,0 +1,100 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=1in]{geometry}
+\usepackage{amsmath,booktabs,graphicx,microtype,caption}
+\usepackage{lmodern}
+\usepackage[T1]{fontenc}
+\usepackage[hidelinks]{hyperref}
+\captionsetup{font=small,labelfont=bf}
+\title{\textbf{Monetizing Cross-Coin Differences\\in the Kimchi Premium}}
+\author{Seok Ju Kim\\[2pt]\small Department of Financial Engineering, Ajou University}
+\date{\small July 2024}
+\begin{document}
+\maketitle
+\begin{abstract}
+\noindent Cryptocurrencies often trade at higher prices on Korean exchanges than abroad, a gap known as the Kimchi premium. Restrictions on sending won to foreign exchanges prevent direct arbitrage of this gap. The premium, however, differs across coins at any given moment. This paper measures that cross-coin dispersion for 92 coins listed on both Upbit and Binance over one year from July 2023, and proposes a strategy that captures it using coin transfers alone, with no cross-border movement of won. Compounding the daily spread between the highest and lowest premium gives a theoretical cumulative return of about 56,700\% (568 times initial capital). This figure is a gross upper bound: it excludes trading and transfer fees, slippage, inventory risk and transfer delays, each of which would reduce realized returns.
+\end{abstract}
+
+\section{Introduction}
+Coin prices on Korean cryptocurrency exchanges are frequently higher than on overseas exchanges. The proximate cause of this ``Kimchi premium'' is that won cannot lawfully be remitted, or used for payment, to overseas cryptocurrency exchanges. Conventional arbitrage between domestic and foreign venues is therefore ruled out in principle, and the premium has become chronic.
+
+The premium is not the same for every coin. Bitcoin may carry a premium of 3\% while Ethereum carries 2\%, a difference of one percentage point. Such differences can arise from coin-specific supply and demand, differences in liquidity between exchanges, and other factors.
+
+This study analyzes these cross-coin differences and proposes a strategy to monetize them. By measuring the dispersion systematically, it explores the inefficiency of the Korean market and the profit opportunity created by its regulatory segmentation. The aim is to offer a new perspective on existing arbitrage strategies and to inform better regulation and policy.
+
+\section{Data}
+Daily closing prices were collected from Upbit, a Korean exchange quoting in won, and Binance, an overseas exchange quoting in USDT, for 92 coins listed on both. USD/KRW exchange rates came from the Yahoo Finance API. The sample covers one year from July 2023. All series were aligned to UTC so that prices refer to the same point in time. Only dates present in all three sources are used, so the sample follows the trading days of the foreign exchange market. USDT is treated as equal to one US dollar.
+
+\section{Methodology}
+\subsection{Kimchi premium and cross-coin spread}
+For coin $i$ on day $t$, let $P^{U}_{i,t}$ be the Upbit price in won, $P^{B}_{i,t}$ the Binance price in USDT, and $E_t$ the USD/KRW rate. The Kimchi premium, in percent, is
+\begin{equation}
+K_{i,t}=\frac{P^{U}_{i,t}-P^{B}_{i,t}E_t}{P^{B}_{i,t}E_t}\times 100 .
+\end{equation}
+The daily spread, in percentage points, is the gap between the highest and lowest premium across the 92 coins:
+\begin{equation}
+S_t=\max_i K_{i,t}-\min_i K_{i,t}.
+\end{equation}
+
+\subsection{Strategy}
+Let $H$ be the coin with the highest premium and $L$ the coin with the lowest.
+\begin{enumerate}\setlength{\itemsep}{1pt}
+\item On Upbit, sell $H$ and buy $L$ with the proceeds.
+\item Transfer $L$ to Binance and sell it.
+\item On Binance, buy $H$ with the proceeds, transfer it to Upbit and sell it.
+\end{enumerate}
+Only coins cross the border. Table~\ref{tab:ex} illustrates one cycle, with Bitcoin at \$11,000 on Upbit and \$10,000 on Binance (a 10\% premium) and Ethereum at \$3,060 and \$3,000 (2\%).
+
+\begin{table}[ht]\centering\small
+\caption{Worked example of one cycle, before costs}\label{tab:ex}
+\begin{tabular}{@{}llll@{}}\toprule
+Step & Venue & Action & Holding after step\\\midrule
+0 & Upbit & Start & 1.0000 BTC\\
+1 & Upbit & Sell BTC, buy ETH at \$3,060 & 3.5948 ETH\\
+2 & Binance & Receive and sell ETH at \$3,000 & \$10,784\\
+3 & Binance & Buy BTC at \$10,000 & 1.0784 BTC\\
+4 & Upbit & Receive and sell BTC at \$11,000 & \$11,863\\\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent The gain is about 7.8\%. In general, one cycle earns $(1+K_H/100)/(1+K_L/100)-1$, which is close to the spread of 8 percentage points when the lower premium is small.
+
+\subsection{Cumulative return}
+The strategy is assumed to run once per sample day at 00:00 UTC with all profits reinvested. Using the spread as an approximation of the daily return, the cumulative return in percent is
+\begin{equation}
+R_T=\left[\prod_{t=1}^{T}\left(1+\frac{S_t}{100}\right)-1\right]\times 100 .
+\end{equation}
+
+\section{Results}
+Figure~\ref{fig:spread} shows that the premium was never uniform across coins during the sample. The spread was usually a few percentage points, with intermittent spikes above 10 points and a peak above 16 points in late December 2023.
+
+\begin{figure}[!ht]\centering
+\includegraphics[width=.68\linewidth]{figures/premium_spread.png}
+\caption{Daily difference between the maximum and minimum Kimchi premium across 92 coins, in percentage points.}\label{fig:spread}
+\end{figure}
+
+Compounding these spreads gives a cumulative return of about 56,700\%, or 568 times initial capital (Figure~\ref{fig:cum}). Most of the growth in level terms comes late in the sample, as expected when all profits are reinvested. The result shows that monetizing differences in the premium is possible in principle. It is not an estimate of what a trader would have earned.
+
+\begin{figure}[!ht]\centering
+\includegraphics[width=.68\linewidth]{figures/cumulative_return.png}
+\caption{Theoretical cumulative return of the strategy, in percent, before all costs.}\label{fig:cum}
+\end{figure}
+
+\section{Limitations}
+The analysis greatly simplifies real markets, and actual returns would be lower for the following reasons.
+\begin{description}\setlength{\itemsep}{2pt}
+\item[Fees.] Each cycle incurs trading fees on every purchase and sale, and transfer fees between exchanges, which vary by coin.
+\item[Liquidity.] Market orders in thinly traded coins may suffer slippage.
+\item[Inventory.] The strategy operates in spot markets and requires holding all 92 coins. A fall in their prices can cause losses.
+\item[Transfer time.] Transfers take from under one second to more than an hour, depending on the coin. If prices fall by more than the gain in coins during that time, the profit shrinks or becomes a loss.
+\item[Execution timing.] The calculation selects coins and trades them at the same daily closing prices, so it assumes instantaneous execution at the observed premium.
+\end{description}
+
+\section{Conclusion and Implications}
+The Kimchi premium differs across coins, and this study shows how those differences could be monetized without remitting won abroad. Two implications follow.
+
+\textbf{Domestic futures.} Regulation currently prevents Korean exchanges from offering cryptocurrency futures. If they were permitted, a similar strategy could be run without spot holdings, on the assumption that the premiums of two coins converge to the market average. This would substantially reduce risk.
+
+\textbf{Market efficiency.} If many participants adopted the strategy, differences in the premium across coins would narrow, making the Korean cryptocurrency market more efficient.
+
+\bigskip\noindent\small\textit{Note.} This paper is an English adaptation of a Korean research poster submitted to the 2024 Ajou University Basic Software Education SOFTCON (course: Financial Programming~1), where it received the Top Excellence Award in October 2024.
+\end{document}
