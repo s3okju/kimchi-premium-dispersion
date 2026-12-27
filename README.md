@@ -4,6 +4,8 @@ Coins trade at a premium on Korean exchanges, and the size of that premium diffe
 
 **[Read the paper (PDF)](paper/paper.pdf)**
 
+> **Note:** The code no longer runs correctly because the data sources and libraries it relies on have changed. See [code status](#code-status-no-longer-runs-correctly).
+
 ![Daily spread between the highest and lowest Kimchi premium](paper/figures/premium_spread.png)
 
 ## Result
@@ -17,24 +19,26 @@ Compounding the daily max-minus-min premium over one year from July 2023 gives a
 3. Take the daily spread between the highest and lowest premium.
 4. Compound the spread to get the cumulative gross return.
 
-## Run
+## Code status: no longer runs correctly
 
-```bash
-pip install -r requirements.txt
-python src/kimchi_premium.py --start 2023-07-01 --end 2024-07-01
-```
+> **The code no longer runs correctly and is kept for reference only.** It depends on live data from Upbit, Binance and Yahoo Finance, and those sources and their client libraries have changed since the study was done in July 2024. There are no plans to update it. The results in the paper come from the original 2024 run.
 
-Charts and CSV files are written to `results/`. Offline tests: `pip install pytest && pytest`.
+Known causes in the original notebook:
 
-Numbers will not match the paper exactly. Coins since delisted from either exchange are skipped, and the original run used the 365 days available when it was executed in July 2024.
+1. **Yahoo Finance dates (`yfinance`).** The notebook calls `tz_convert('UTC')` on the exchange-rate dates. Current `yfinance` returns daily dates without a time zone by default, so this stops with `TypeError: Cannot convert tz-naive timestamps`.
+2. **Upbit requests (`pyupbit`).** `pyupbit` returns `None` when a request fails, for example for a market that no longer exists. The notebook does not check for this and stops with `'NoneType' object has no attribute 'index'`. This error was recorded in a February 2025 run; the coin and the reason for the failed request were not logged.
+3. **Moving data window.** The notebook asks Upbit for the latest 365 days only, so the study period (July 2023 to July 2024) is now out of reach. The saved copy also has its dates set to a single test day.
+4. **Changed listings.** The list of 92 coins is fixed as of mid-2024. Some are no longer available on both exchanges, such as WAVES and XEM, which [Binance removed in June 2024](https://www.theblock.co/news/markets/2024-06-03-binance-to-delist-waves-omg-and-xem-on-june-17-sparking-price-plunges-298063). One failed coin stops the whole notebook.
+
+`src/kimchi_premium.py` was written to avoid these errors, but it has only been tested offline with invented prices, never against the live services. Even if it runs, it skips unavailable coins, so it would not reproduce the paper's figures.
 
 ## Contents
 
 | Path | Description |
 |---|---|
 | `paper/` | Paper (PDF, LaTeX source, original figures) |
-| `src/kimchi_premium.py` | Cleaned-up version of the original code, with fixed time zones, date ranges and error handling |
-| `original/` | Original 2024 notebook (Korean comments, outputs removed). It is kept for reference and does not run as is |
+| `src/kimchi_premium.py` | Cleaned-up version of the original code, for reference. Not verified against live data |
+| `original/` | Original 2024 notebook (Korean comments, outputs removed). No longer runs, see [code status](#code-status-no-longer-runs-correctly) |
 
 ## Background
 
